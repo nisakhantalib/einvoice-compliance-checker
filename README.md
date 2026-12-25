@@ -4,6 +4,8 @@ Semak ("check" in Malay) reads an export of Malaysian e-Invoices and reports the
 
 A validated e-Invoice is not always a correct one. MyInvois checks that a document has the right structure. It does not check that the tax arithmetic is right, that the document was sent on time, or that the same wrong code is repeated across hundreds of invoices. Semak checks those things.
 
+**Live demo:** https://semak-einvoice-checker.onrender.com (free hosting: the first visit can take about a minute to wake, and the demo data resets on restart)
+
 > Personal project. All data in `sample-data` is invented. Not affiliated with LHDN or any firm. It does not connect to MyInvois.
 
 ## What it does
