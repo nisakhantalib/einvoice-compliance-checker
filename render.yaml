@@ -1,0 +1,12 @@
+# Public demo on Render's free plan. The free instance sleeps after 15 idle minutes
+# and its files are wiped on restart, so the demo reloads the sample file at start-up.
+services:
+  - type: web
+    name: semak-einvoice-checker
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Demo

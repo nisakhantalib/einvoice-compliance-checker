@@ -7,6 +7,13 @@ using Semak.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Hosting platforms such as Render tell the app which port to listen on through the PORT variable.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrEmpty(port))
+{
+    builder.WebHost.UseUrls("http://0.0.0.0:" + port);
+}
+
 if (builder.Environment.IsProduction())
 {
     // One JSON object per line, so a log platform can index the fields.
@@ -58,6 +65,7 @@ app.MapControllers();
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
 
 await app.Services.InitialiseSemakDataAsync();
+await DemoSeed.LoadSampleAsync(app);
 await app.RunAsync();
 
 /// <summary>Lets the integration tests start the application in memory.</summary>

@@ -119,6 +119,36 @@ public static class HealthEndpoint
     };
 }
 
+/// <summary>
+/// For the public demo only. The demo's storage is wiped whenever the host restarts it,
+/// so when "Demo:SeedSample" is true and no batch exists, the sample file is checked at start-up.
+/// </summary>
+public static class DemoSeed
+{
+    public static async Task LoadSampleAsync(WebApplication app)
+    {
+        if (!app.Configuration.GetValue<bool>("Demo:SeedSample")) return;
+
+        using var scope = app.Services.CreateScope();
+        try
+        {
+            var batches = scope.ServiceProvider.GetRequiredService<IBatchRepository>();
+            if (await batches.GetLatestAsync() is not null) return;
+
+            var path = Path.Combine(app.Environment.WebRootPath ?? "wwwroot", "sample", "sample_invoices.csv");
+            if (!File.Exists(path)) return;
+
+            var service = scope.ServiceProvider.GetRequiredService<BatchService>();
+            await service.ImportAsync("sample_invoices.csv", await File.ReadAllTextAsync(path), "demo");
+        }
+        catch (Exception ex)
+        {
+            // A failed seed must not stop the site from starting.
+            app.Logger.LogError(ex, "Could not load the sample file for the demo");
+        }
+    }
+}
+
 /// <summary>Words, colours and number formats used by the views. Kept in one place so every screen says the same thing.</summary>
 public static class Ui
 {
