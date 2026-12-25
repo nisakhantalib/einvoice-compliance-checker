@@ -1,0 +1,65 @@
+@inject IFindingRepository Findings
+@{
+    var controller = (ViewContext.RouteData.Values["controller"] as string ?? "").ToLowerInvariant();
+    var open = 0;
+    try
+    {
+        open = await Findings.CountOpenAsync();
+    }
+    catch
+    {
+        // The menu must still draw when the database is down, so the error page can be shown.
+    }
+    string Current(string name) => controller == name ? "page" : "false";
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] · Semak</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+</head>
+<body>
+<a class="visually-hidden" href="#main">Skip to content</a>
+<div class="shell">
+    <aside class="rail">
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg>
+            </span>
+            <span>
+                <span class="brand-name">Semak</span>
+                <span class="brand-sub">e-Invoice compliance checker</span>
+            </span>
+        </a>
+        <nav class="nav" aria-label="Main">
+            <a asp-controller="Home" asp-action="Index" aria-current="@Current("home")">Overview</a>
+            <a asp-controller="Batches" asp-action="Index" aria-current="@Current("batches")">Batches</a>
+            <a asp-controller="Exceptions" asp-action="Index" asp-route-status="Open" aria-current="@Current("exceptions")">
+                Exceptions
+                @if (open > 0)
+                {
+                    <span class="count" title="Open exceptions">@open.ToString("N0")</span>
+                }
+            </a>
+            <a asp-controller="Rules" asp-action="Index" aria-current="@Current("rules")">Rules</a>
+            <a asp-controller="Help" asp-action="Index" aria-current="@Current("help")">Help</a>
+        </nav>
+        <div class="rail-foot">
+            Personal project using sample data. Not affiliated with LHDN or any firm.
+            <br><a href="~/openapi/v1.json">API description</a> · <a href="~/health">Health</a>
+        </div>
+    </aside>
+    <main class="main" id="main">
+        @if (TempData["Notice"] is string notice)
+        {
+            <div class="notice notice-ok" role="status">@notice</div>
+        }
+        @RenderBody()
+    </main>
+</div>
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

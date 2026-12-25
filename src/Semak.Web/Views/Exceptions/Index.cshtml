@@ -1,0 +1,127 @@
+@model ExceptionListViewModel
+@{
+    ViewData["Title"] = "Exceptions";
+    var q = Model.Query;
+    string PageUrl(int number) => Url.Action("Index", new
+    {
+        batchId = q.BatchId, invoiceId = q.InvoiceId, status = q.Status, severity = q.Severity, rule = q.RuleCode, search = q.Search, p = number
+    }) ?? "#";
+}
+<div class="page-head">
+    <div>
+        <h1>Exceptions</h1>
+        <p class="lede">
+            Every problem a rule found. Open one to see the values, the reason and the fix, then record what you did.
+            @if (Model.Batch is not null)
+            {
+                <span>Showing batch <a class="mono" asp-controller="Batches" asp-action="Details" asp-route-id="@Model.Batch.Id">@Model.Batch.FileName</a>. <a asp-action="Index">Show all batches</a>.</span>
+            }
+            @if (q.InvoiceId is not null)
+            {
+                <span>Showing one invoice only. <a asp-action="Index" asp-route-batchId="@q.BatchId">Clear</a>.</span>
+            }
+        </p>
+    </div>
+</div>
+<section class="card">
+    <form class="filters" method="get" asp-action="Index">
+        @if (q.BatchId is not null)
+        {
+            <input type="hidden" name="batchId" value="@q.BatchId">
+        }
+        @if (q.InvoiceId is not null)
+        {
+            <input type="hidden" name="invoiceId" value="@q.InvoiceId">
+        }
+        <div class="field grow">
+            <label for="search">Search</label>
+            <input type="search" id="search" name="search" value="@q.Search" placeholder="Invoice number or words from the message">
+        </div>
+        <div class="field">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="">Any status</option>
+                @foreach (var status in Enum.GetValues<CaseStatus>())
+                {
+                    <option value="@status" selected="@(q.Status == status)">@Ui.StatusLabel(status)</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="severity">Severity</label>
+            <select id="severity" name="severity">
+                <option value="">Any severity</option>
+                <option value="Error" selected="@(q.Severity == Severity.Error)">Must be fixed</option>
+                <option value="Warning" selected="@(q.Severity == Severity.Warning)">Needs a check</option>
+                <option value="Info" selected="@(q.Severity == Severity.Info)">Worth knowing</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="rule">Rule</label>
+            <select id="rule" name="rule">
+                <option value="">Any rule</option>
+                @foreach (var rule in RuleCatalog.All)
+                {
+                    <option value="@rule.Code" selected="@(string.Equals(q.RuleCode, rule.Code, StringComparison.OrdinalIgnoreCase))">@rule.Code</option>
+                }
+            </select>
+        </div>
+        <button class="btn" type="submit">Apply</button>
+    </form>
+    @if (Model.Results.Total == 0)
+    {
+        <div class="empty">
+            <h2>No exceptions match</h2>
+            <p>Change the filters, or check a new file.</p>
+            <a class="btn" asp-action="Index">Clear filters</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                <tr><th>Reference</th><th>What is wrong</th><th>Invoice</th><th>Severity</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var finding in Model.Results.Items)
+                {
+                    <tr>
+                        <td><a class="primary mono" asp-action="Details" asp-route-id="@finding.Id">@finding.Reference</a><span class="sub"><span class="code">@finding.RuleCode</span></span></td>
+                        <td>
+                            <a class="primary" asp-action="Details" asp-route-id="@finding.Id">@RuleCatalog.Get(finding.RuleCode).Title</a>
+                            <span class="sub">@finding.Message</span>
+                        </td>
+                        <td>
+                            @if (finding.Invoice is null)
+                            {
+                                <span class="muted">Whole batch</span>
+                            }
+                            else
+                            {
+                                <span class="mono">@finding.Invoice.InvoiceNumber</span>
+                                <span class="sub">@(finding.LineNumber is null ? "" : "line " + finding.LineNumber)</span>
+                            }
+                        </td>
+                        <td><span class="badge b-@(Ui.SeverityCss(finding.Severity))">@Ui.SeverityLabel(finding.Severity)</span></td>
+                        <td><span class="badge b-@(Ui.StatusCss(finding.Status))">@Ui.StatusLabel(finding.Status)</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="pager">
+            <span>@Model.Results.Total.ToString("N0") exceptions · page @Model.Results.Page of @Model.Results.PageCount</span>
+            <span class="btns">
+                @if (Model.Results.HasPrevious)
+                {
+                    <a class="btn" href="@PageUrl(Model.Results.Page - 1)">Previous</a>
+                }
+                @if (Model.Results.HasNext)
+                {
+                    <a class="btn" href="@PageUrl(Model.Results.Page + 1)">Next</a>
+                }
+            </span>
+        </div>
+    }
+</section>

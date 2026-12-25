@@ -1,0 +1,43 @@
+@model IReadOnlyList<RuleDefinition>
+@{
+    ViewData["Title"] = "Rules";
+}
+<div class="page-head">
+    <div>
+        <h1>Rules</h1>
+        <p class="lede">The @Model.Count checks this tool runs, each with the reason and the source it rests on. Thresholds marked as settings of this tool are not LHDN rules.</p>
+    </div>
+</div>
+<div class="stack">
+    @foreach (var group in Model.GroupBy(r => r.Category))
+    {
+        <section class="card">
+            <div class="card-head"><h2>@group.Key</h2><span class="muted">@Ui.Plural(group.Count(), "rule", "rules")</span></div>
+            <div class="card-body table-wrap">
+                <table class="data">
+                    <thead><tr><th>Code</th><th>Rule</th><th>Severity</th><th>Source</th></tr></thead>
+                    <tbody>
+                    @foreach (var rule in group)
+                    {
+                        <tr id="@rule.Code">
+                            <td><span class="code">@rule.Code</span></td>
+                            <td><span class="primary">@rule.Title</span><span class="sub">@rule.Why</span></td>
+                            <td><span class="badge b-@(Ui.SeverityCss(rule.Severity))">@Ui.SeverityLabel(rule.Severity)</span></td>
+                            <td>
+                                @if (rule.SourceUrl is not null)
+                                {
+                                    <a href="@rule.SourceUrl" rel="noopener noreferrer" target="_blank">@rule.Source</a>
+                                }
+                                else
+                                {
+                                    <span class="muted">@rule.Source</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+</div>

@@ -1,0 +1,25 @@
+@model Batch
+@{
+    var parts = new List<string>();
+    if (Model.ErrorInvoiceCount > 0)
+    {
+        parts.Add(Model.ErrorInvoiceCount.ToString("N0") + " must be fixed before " + (Model.ErrorInvoiceCount == 1 ? "it" : "they") + " can be relied on");
+    }
+    if (Model.WarningInvoiceCount > 0)
+    {
+        parts.Add(Model.WarningInvoiceCount.ToString("N0") + (Model.WarningInvoiceCount == 1 ? " needs" : " need") + " a quick check");
+    }
+    var detail = string.Join(", and ", parts) + ".";
+}
+<div class="verdict">
+    @if (Model.AttentionCount == 0)
+    {
+        <div class="verdict-figure num">@Model.InvoiceCount.ToString("N0") <small>of @Model.InvoiceCount.ToString("N0")</small></div>
+        <p class="verdict-text">@(Model.InvoiceCount == 1 ? "invoice" : "invoices") passed every check.</p>
+    }
+    else
+    {
+        <div class="verdict-figure num">@Model.AttentionCount.ToString("N0") <small>of @Model.InvoiceCount.ToString("N0")</small></div>
+        <p class="verdict-text">@(Model.AttentionCount == 1 ? "invoice needs" : "invoices need") attention. @detail</p>
+    }
+</div>

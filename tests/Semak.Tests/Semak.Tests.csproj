@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Semak.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+    <PackageReference Include="xunit" Version="2.9.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.*" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Semak.Core\Semak.Core.csproj" />
+    <ProjectReference Include="..\..\src\Semak.Data\Semak.Data.csproj" />
+    <ProjectReference Include="..\..\src\Semak.Web\Semak.Web.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\sample-data\sample_invoices.csv" Link="sample_invoices.csv" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\sample-data\sample_manifest.json" Link="sample_manifest.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

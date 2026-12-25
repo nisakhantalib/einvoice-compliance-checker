@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Semak.Core/Semak.Core.csproj" />
+    <Project Path="src/Semak.Data/Semak.Data.csproj" />
+    <Project Path="src/Semak.Web/Semak.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Semak.Tests/Semak.Tests.csproj" />
+  </Folder>
+</Solution>

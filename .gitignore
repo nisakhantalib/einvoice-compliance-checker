@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+App_Data/
+TestResults/
+__pycache__/
+build_log.txt
+setup_log.txt
+publish_log.txt
+setup_and_build.cmd
+publish.cmd

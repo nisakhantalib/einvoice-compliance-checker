@@ -1,0 +1,32 @@
+@model IReadOnlyList<Batch>
+<table class="data">
+    <thead>
+    <tr><th>File</th><th class="r">Invoices</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>
+                <a class="primary mono" asp-controller="Batches" asp-action="Details" asp-route-id="@item.Id">@item.FileName</a>
+                <span class="sub">@Ui.Local(item.UploadedAtUtc)</span>
+            </td>
+            <td class="r num">@item.InvoiceCount.ToString("N0")</td>
+            <td>
+                @if (item.ErrorInvoiceCount > 0)
+                {
+                    <span class="badge b-error">@item.ErrorInvoiceCount.ToString("N0") to fix</span>
+                }
+                @if (item.WarningInvoiceCount > 0)
+                {
+                    <span class="badge b-warning">@item.WarningInvoiceCount.ToString("N0") to check</span>
+                }
+                @if (item.AttentionCount == 0)
+                {
+                    <span class="badge b-clean">Clean</span>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,0 +1,25 @@
+@model IReadOnlyList<HelpArticle>
+@{
+    ViewData["Title"] = "Help";
+}
+<div class="page-head">
+    <div>
+        <h1>Help</h1>
+        <p class="lede">Known problems and how to solve them. Level 1 steps are for anyone using the tool. Level 2 needs access to the logs and services. Level 3 needs the source code.</p>
+    </div>
+</div>
+<section class="card">
+    @foreach (var article in Model)
+    {
+        <article class="article">
+            <h2>@article.Title<span class="level">@article.Level</span></h2>
+            <p class="muted">@article.Symptom</p>
+            <ol>
+                @foreach (var step in article.Steps)
+                {
+                    <li>@step</li>
+                }
+            </ol>
+        </article>
+    }
+</section>

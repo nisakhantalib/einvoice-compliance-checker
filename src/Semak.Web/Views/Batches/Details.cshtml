@@ -1,0 +1,132 @@
+@model BatchDetailViewModel
+@{
+    var batch = Model.Batch;
+    ViewData["Title"] = batch.FileName;
+    string PageUrl(int number) => Url.Action("Details", new { id = batch.Id, onlyWithFindings = Model.OnlyWithFindings, search = Model.Search, p = number }) ?? "#";
+}
+<p class="crumbs"><a asp-action="Index">Batches</a> / @batch.FileName</p>
+<div class="page-head">
+    <div>
+        <h1 class="mono" style="font-size:24px">@batch.FileName</h1>
+        <p class="lede">Checked @Ui.Local(batch.UploadedAtUtc) by @batch.UploadedBy.</p>
+    </div>
+    <div>
+        @if (batch.RawDocumentId is not null)
+        {
+            <a class="btn" asp-action="Original" asp-route-id="@batch.Id">Download original file</a>
+        }
+        <a class="btn btn-primary" asp-controller="Exceptions" asp-action="Index" asp-route-batchId="@batch.Id">Review exceptions</a>
+    </div>
+</div>
+<div class="stack">
+    <section class="card">
+        <div class="card-body">
+            <partial name="_Verdict" model="batch" />
+            <partial name="_Strip" model="Model.Ticks" />
+            <dl class="facts">
+                <div class="fact"><dt>Open exceptions</dt><dd class="num">@Model.Count(CaseStatus.Open).ToString("N0")</dd></div>
+                <div class="fact"><dt>In review</dt><dd class="num">@Model.Count(CaseStatus.InReview).ToString("N0")</dd></div>
+                <div class="fact"><dt>Resolved or dismissed</dt><dd class="num">@((Model.Count(CaseStatus.Resolved) + Model.Count(CaseStatus.Dismissed)).ToString("N0"))</dd></div>
+                <div class="fact"><dt>Cancelled in this batch</dt><dd class="num">@Ui.Percent(batch.CancelledCount, batch.InvoiceCount)</dd></div>
+            </dl>
+        </div>
+    </section>
+    <section class="card">
+            <div class="card-head"><h2>Problems by rule</h2></div>
+            <div class="card-body">
+                @if (Model.RuleCounts.Count == 0)
+                {
+                    <p class="muted">No rule found a problem in this batch.</p>
+                }
+                else
+                {
+                    <partial name="_RuleTable" model="new RuleTableModel { Rules = Model.RuleCounts, Batch = batch }" />
+                }
+            </div>
+    </section>
+    <section class="card">
+            <div class="card-head"><h2>Patterns across the batch</h2></div>
+            <div class="card-body">
+                @if (Model.Patterns.Count == 0)
+                {
+                    <p class="muted">No pattern stood out: no repeated wrong value and no unusual share of cancellations.</p>
+                }
+                else
+                {
+                    <ul class="timeline">
+                        @foreach (var pattern in Model.Patterns)
+                        {
+                            <li>
+                                <a class="primary" asp-controller="Exceptions" asp-action="Details" asp-route-id="@pattern.Id">@RuleCatalog.Get(pattern.RuleCode).Title</a>
+                                <p class="note">@pattern.Message</p>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+    </section>
+    <section class="card">
+        <form class="filters" method="get" asp-action="Details" asp-route-id="@batch.Id">
+            <div class="field grow">
+                <label for="search">Find an invoice</label>
+                <input type="search" id="search" name="search" value="@Model.Search" placeholder="Invoice number, buyer or supplier">
+            </div>
+            <div class="field">
+                <label for="onlyWithFindings">Show</label>
+                <select id="onlyWithFindings" name="onlyWithFindings">
+                    <option value="false" selected="@(!Model.OnlyWithFindings)">All invoices</option>
+                    <option value="true" selected="@Model.OnlyWithFindings">Only invoices with problems</option>
+                </select>
+            </div>
+            <button class="btn" type="submit">Apply</button>
+        </form>
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                <tr><th>Invoice</th><th>Buyer</th><th>Invoice date</th><th class="r">Total incl. tax</th><th>Result</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var invoice in Model.Invoices.Items)
+                {
+                    <tr>
+                        <td>
+                            <span class="mono">@invoice.InvoiceNumber</span>
+                            <span class="sub">@CodeTables.DescribeInvoiceType(invoice.TypeCode) · row @invoice.SourceRow</span>
+                        </td>
+                        <td>@invoice.BuyerName<span class="sub mono">@invoice.BuyerTin</span></td>
+                        <td class="num">@Ui.Local(invoice.IssuedAtUtc)</td>
+                        <td class="r num">@Ui.Money(invoice.TotalIncludingTax, invoice.Currency)</td>
+                        <td>
+                            @if (invoice.WorstSeverity is null)
+                            {
+                                <span class="badge b-clean">Clean</span>
+                            }
+                            else
+                            {
+                                <a class="badge b-@(Ui.SeverityCss(invoice.WorstSeverity.Value))" asp-controller="Exceptions" asp-action="Index" asp-route-invoiceId="@invoice.Id">@Ui.Plural(invoice.FindingCount, "problem", "problems")</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Invoices.Total == 0)
+        {
+            <div class="empty"><p>No invoice matches that search.</p></div>
+        }
+        <div class="pager">
+            <span>@Model.Invoices.Total.ToString("N0") invoices · page @Model.Invoices.Page of @Model.Invoices.PageCount</span>
+            <span class="btns">
+                @if (Model.Invoices.HasPrevious)
+                {
+                    <a class="btn" href="@PageUrl(Model.Invoices.Page - 1)">Previous</a>
+                }
+                @if (Model.Invoices.HasNext)
+                {
+                    <a class="btn" href="@PageUrl(Model.Invoices.Page + 1)">Next</a>
+                }
+            </span>
+        </div>
+    </section>
+</div>

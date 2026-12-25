@@ -1,0 +1,50 @@
+{
+  "invoices": 500,
+  "errorInvoices": 94,
+  "warningInvoices": 10,
+  "cancelled": 12,
+  "invoiceFindingsByRule": {
+    "CALC-01": 7,
+    "CALC-02": 5,
+    "CALC-04": 8,
+    "CODE-01": 1,
+    "CODE-02": 2,
+    "CODE-03": 38,
+    "CODE-04": 1,
+    "CODE-05": 1,
+    "CONS-01": 2,
+    "CURR-01": 3,
+    "DUP-01": 4,
+    "EXEMPT-01": 4,
+    "FIELD-01": 3,
+    "REF-01": 3,
+    "TIME-01": 12,
+    "TIME-02": 2,
+    "TIME-03": 2,
+    "TIN-01": 6
+  },
+  "batchFindingsByRule": {
+    "PATTERN-02": 1
+  },
+  "invoiceFindings": 104,
+  "examples": {
+    "CALC-01": "INV-2026-0018",
+    "CALC-02": "INV-2026-0459",
+    "CALC-04": "INV-2026-0268",
+    "CODE-01": "INV-2026-0235",
+    "CODE-02": "INV-2026-0346",
+    "CODE-03": "INV-2026-0121",
+    "CODE-04": "INV-2026-0475",
+    "CODE-05": "INV-2026-0364",
+    "CONS-01": "INV-2026-0447",
+    "CURR-01": "INV-2026-0219",
+    "DUP-01": "INV-2026-0201",
+    "EXEMPT-01": "INV-2026-0165",
+    "FIELD-01": "INV-2026-0058",
+    "REF-01": "INV-2026-0301",
+    "TIME-01": "INV-2026-0022",
+    "TIME-02": "INV-2026-0110",
+    "TIME-03": "INV-2026-0288",
+    "TIN-01": "INV-2026-0194"
+  }
+}

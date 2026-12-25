@@ -1,0 +1,6 @@
+Fonts in this folder are licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+
+- Bricolage Grotesque: Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+- IBM Plex Sans and IBM Plex Mono: Copyright 2017 IBM Corp. "Plex" is a trademark of IBM Corp.
+
+Files were taken from the Fontsource packages on npm.

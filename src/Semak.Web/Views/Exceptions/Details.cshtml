@@ -1,0 +1,175 @@
+@model ExceptionDetailViewModel
+@{
+    var f = Model.Finding;
+    var rule = Model.Rule;
+    var invoice = f.Invoice;
+    var line = Model.Line;
+    ViewData["Title"] = f.Reference;
+
+    var rows = new List<(string Label, string Value, string? Field)>();
+    if (invoice is not null)
+    {
+        rows.Add(("Invoice number", invoice.InvoiceNumber, Fields.InvoiceNumber));
+        rows.Add(("Document type", CodeTables.DescribeInvoiceType(invoice.TypeCode), Fields.TypeCode));
+        rows.Add(("Supplier", invoice.SupplierName, Fields.SupplierName));
+        rows.Add(("Supplier tax number", invoice.SupplierTin, Fields.SupplierTin));
+        rows.Add(("Buyer", invoice.BuyerName, Fields.BuyerName));
+        rows.Add(("Buyer tax number", invoice.BuyerTin, Fields.BuyerTin));
+        rows.Add(("Invoice date (UTC)", Ui.Utc(invoice.IssuedAtUtc), Fields.IssuedAt));
+        rows.Add(("Submitted (UTC)", Ui.Utc(invoice.SubmittedAtUtc), Fields.SubmittedAt));
+        rows.Add(("MyInvois status", invoice.Status.ToString(), Fields.Status));
+        if (invoice.Currency != "MYR" || f.Field == Fields.Currency || f.Field == Fields.ExchangeRate)
+        {
+            rows.Add(("Currency", string.IsNullOrEmpty(invoice.Currency) ? "(empty)" : invoice.Currency, Fields.Currency));
+            rows.Add(("Exchange rate", Ui.Number(invoice.ExchangeRate), Fields.ExchangeRate));
+        }
+        if (f.Field == Fields.OriginalInvoiceRef || !string.IsNullOrEmpty(invoice.OriginalInvoiceRef))
+        {
+            rows.Add(("Original e-Invoice", invoice.OriginalInvoiceRef ?? "(empty)", Fields.OriginalInvoiceRef));
+        }
+        if (f.Field == Fields.SupplierMsic) { rows.Add(("Business activity code", invoice.SupplierMsic ?? "(empty)", Fields.SupplierMsic)); }
+        if (f.Field == Fields.SupplierState) { rows.Add(("Supplier state", invoice.SupplierState ?? "(empty)", Fields.SupplierState)); }
+
+        if (line is not null)
+        {
+            rows.Add(("Line " + line.LineNumber, string.IsNullOrEmpty(line.Description) ? "(empty)" : line.Description, Fields.Description));
+            rows.Add(("Classification", string.IsNullOrEmpty(line.Classification) ? "(empty)" : line.Classification, Fields.Classification));
+            rows.Add(("Subtotal", Ui.Money(line.Subtotal, invoice.Currency), Fields.Subtotal));
+            rows.Add(("Tax type", string.IsNullOrEmpty(line.TaxType) ? "(empty)" : CodeTables.DescribeTaxType(line.TaxType), Fields.TaxType));
+            rows.Add(("Tax rate", line.TaxRate is null ? "(empty)" : Ui.Number(line.TaxRate) + "%", Fields.TaxRate));
+            rows.Add(("Tax amount", Ui.Money(line.TaxAmount, invoice.Currency), Fields.TaxAmount));
+            if (f.Field == Fields.TaxExemptionReason || !string.IsNullOrEmpty(line.TaxExemptionReason))
+            {
+                rows.Add(("Exemption details", line.TaxExemptionReason ?? "(empty)", Fields.TaxExemptionReason));
+            }
+        }
+        else
+        {
+            rows.Add(("Total excluding tax", Ui.Money(invoice.TotalExcludingTax, invoice.Currency), Fields.TotalExcludingTax));
+            rows.Add(("Total tax", Ui.Money(invoice.TotalTax, invoice.Currency), Fields.TotalTax));
+            rows.Add(("Total including tax", Ui.Money(invoice.TotalIncludingTax, invoice.Currency), Fields.TotalIncludingTax));
+        }
+    }
+}
+<p class="crumbs"><a asp-action="Index" asp-route-batchId="@f.BatchId">Exceptions</a> / @f.Reference</p>
+<div class="page-head">
+    <div>
+        <h1>@rule.Title</h1>
+        <p class="lede">
+            @if (invoice is not null)
+            {
+                <span>Invoice <span class="mono">@invoice.InvoiceNumber</span>@(f.LineNumber is null ? "" : ", line " + f.LineNumber), row @invoice.SourceRow of </span>
+            }
+            else
+            {
+                <span>About the whole of </span>
+            }
+            <a class="mono" asp-controller="Batches" asp-action="Details" asp-route-id="@f.BatchId">@(f.Batch?.FileName ?? "this batch")</a>.
+        </p>
+    </div>
+    <span class="stamp s-@(Ui.SeverityCss(f.Severity))">@Ui.SeverityLabel(f.Severity)</span>
+</div>
+@if (Model.Error is not null)
+{
+    <div class="notice notice-error" role="alert"><div><strong>Not saved.</strong> @Model.Error</div></div>
+}
+<div class="cols">
+    <div class="stack">
+        <section class="card">
+            <div class="card-head"><h2>What was found</h2><span class="code">@f.RuleCode</span></div>
+            <div class="card-body">
+                <p>@f.Message</p>
+                @if (f.ExpectedValue is not null)
+                {
+                    <dl class="kv" style="margin-top:12px">
+                        <dt>Value in the file</dt><dd class="num flag">@(f.ActualValue ?? "(empty)")</dd>
+                        <dt>Expected</dt><dd class="num">@f.ExpectedValue</dd>
+                    </dl>
+                }
+            </div>
+        </section>
+        @if (rows.Count > 0)
+        {
+            <section class="card">
+                <div class="card-head"><h2>What the file says</h2></div>
+                <div class="card-body">
+                    <dl class="kv">
+                        @foreach (var row in rows)
+                        {
+                            <dt>@row.Label</dt>
+                            <dd class="@(row.Field == f.Field ? "num flag" : "num")">@row.Value</dd>
+                        }
+                    </dl>
+                </div>
+            </section>
+        }
+        <section class="card">
+            <div class="card-body explain">
+                <h3>Why this matters</h3>
+                <p>@rule.Why</p>
+                <h3>How to fix it</h3>
+                <p>@rule.HowToFix</p>
+                <p class="source">
+                    Basis: @rule.Source
+                    @if (rule.SourceUrl is not null)
+                    {
+                        <a href="@rule.SourceUrl" rel="noopener noreferrer" target="_blank">Open the source</a>
+                    }
+                </p>
+            </div>
+        </section>
+    </div>
+    <div class="stack">
+        <section class="card">
+            <div class="card-head"><h2>Update this exception</h2><span class="badge b-@(Ui.StatusCss(f.Status))">@Ui.StatusLabel(f.Status)</span></div>
+            <div class="card-body">
+                <form asp-action="Update" asp-route-id="@f.Id" method="post">
+                    <div class="field">
+                        <label for="status">Status</label>
+                        <select id="status" name="status">
+                            @foreach (var status in Enum.GetValues<CaseStatus>())
+                            {
+                                <option value="@status" selected="@(f.Status == status)">@Ui.StatusLabel(status)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="note">Note</label>
+                        <textarea id="note" name="note" maxlength="@ExceptionService.MaxNoteLength" placeholder="What did you find, or what was done?">@Model.DraftNote</textarea>
+                        <p class="hint">A note is required to resolve or dismiss.</p>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Save update</button>
+                </form>
+            </div>
+        </section>
+        <section class="card">
+            <div class="card-head"><h2>History</h2></div>
+            <div class="card-body">
+                <ul class="timeline">
+                    @foreach (var change in f.Events.OrderByDescending(e => e.AtUtc))
+                    {
+                        <li>
+                            <time datetime="@change.AtUtc.ToString("s")Z">@Ui.Local(change.AtUtc) · @change.Actor</time>
+                            @if (change.FromStatus == change.ToStatus)
+                            {
+                                <span>Added a note</span>
+                            }
+                            else
+                            {
+                                <span>Moved from @Ui.StatusLabel(change.FromStatus) to @Ui.StatusLabel(change.ToStatus)</span>
+                            }
+                            @if (change.Note is not null)
+                            {
+                                <p class="note">@change.Note</p>
+                            }
+                        </li>
+                    }
+                    <li>
+                        <time datetime="@f.CreatedAtUtc.ToString("s")Z">@Ui.Local(f.CreatedAtUtc) · system</time>
+                        <span>Found when the batch was checked</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+    </div>
+</div>

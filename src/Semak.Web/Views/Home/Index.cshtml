@@ -1,0 +1,90 @@
+@model OverviewViewModel
+@{
+    ViewData["Title"] = "Overview";
+}
+@if (Model.Latest is null)
+{
+    <div class="page-head"><div><h1>Overview</h1></div></div>
+    <div class="card">
+        <div class="empty">
+            <h2>No files checked yet</h2>
+            <p>Upload an invoice export to see which e-Invoices need attention, and why.</p>
+            <a class="btn btn-primary" asp-controller="Batches" asp-action="Index">Check a file</a>
+        </div>
+    </div>
+}
+else
+{
+    var batch = Model.Latest;
+    <div class="page-head">
+        <div>
+            <h1>Overview</h1>
+            <p class="lede">Latest batch: <a class="mono" asp-controller="Batches" asp-action="Details" asp-route-id="@batch.Id">@batch.FileName</a>, checked @Ui.Local(batch.UploadedAtUtc).</p>
+        </div>
+        <a class="btn btn-primary" asp-controller="Batches" asp-action="Index">Check a new file</a>
+    </div>
+    <div class="stack">
+        <section class="card">
+            <div class="card-body">
+                <partial name="_Verdict" model="batch" />
+                <partial name="_Strip" model="Model.Ticks" />
+                <dl class="facts">
+                    <div class="fact"><dt>Open exceptions</dt><dd class="num">@Model.Count(CaseStatus.Open).ToString("N0")</dd></div>
+                    <div class="fact"><dt>In review</dt><dd class="num">@Model.Count(CaseStatus.InReview).ToString("N0")</dd></div>
+                    <div class="fact"><dt>Resolved or dismissed</dt><dd class="num">@((Model.Count(CaseStatus.Resolved) + Model.Count(CaseStatus.Dismissed)).ToString("N0"))</dd></div>
+                    <div class="fact"><dt>Cancelled in this batch</dt><dd class="num">@Ui.Percent(batch.CancelledCount, batch.InvoiceCount)</dd></div>
+                </dl>
+            </div>
+        </section>
+        <section class="card">
+            <div class="card-head">
+                <h2>Most repeated problems</h2>
+                <a asp-controller="Exceptions" asp-action="Index" asp-route-batchId="@batch.Id">All exceptions</a>
+            </div>
+            <div class="card-body">
+                @if (Model.RuleCounts.Count == 0)
+                {
+                    <p class="muted">No rule found a problem in this batch.</p>
+                }
+                else
+                {
+                    <div>
+                        <partial name="_RuleTable" model="new RuleTableModel { Rules = Model.RuleCounts.Take(8).ToList(), Batch = batch }" />
+                        @if (Model.RuleCounts.Count > 8)
+                        {
+                            <p class="hint">Showing the 8 most frequent of @Model.RuleCounts.Count rules that found something. <a asp-controller="Batches" asp-action="Details" asp-route-id="@batch.Id">See all in the batch</a>.</p>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+        <div class="@(Model.Patterns.Count > 0 ? "cols-even" : "stack")">
+            @if (Model.Patterns.Count > 0)
+            {
+                <section class="card">
+                    <div class="card-head"><h2>Patterns across the batch</h2></div>
+                    <div class="card-body">
+                        <ul class="timeline">
+                            @foreach (var pattern in Model.Patterns)
+                            {
+                                <li>
+                                    <a class="primary" asp-controller="Exceptions" asp-action="Details" asp-route-id="@pattern.Id">@RuleCatalog.Get(pattern.RuleCode).Title</a>
+                                    <p class="note">@pattern.Message</p>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </section>
+            }
+            <section class="card">
+                <div class="card-head">
+                    <h2>Recent batches</h2>
+                    <a asp-controller="Batches" asp-action="Index">All batches</a>
+                </div>
+                <div class="card-body table-wrap">
+                    <partial name="_BatchRows" model="Model.Recent" />
+                </div>
+            </section>
+        </div>
+    </div>
+}

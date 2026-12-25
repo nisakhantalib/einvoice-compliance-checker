@@ -1,0 +1,31 @@
+@model RuleTableModel
+@{
+    var largest = Model.Rules.Count == 0 ? 0 : Model.Rules.Max(r => r.Invoices);
+}
+<div class="table-wrap">
+    <table class="data">
+        <thead>
+        <tr><th>Rule</th><th>What is wrong</th><th>Share of batch</th><th class="r">Invoices</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var count in Model.Rules)
+        {
+            var rule = RuleCatalog.Get(count.RuleCode);
+            <tr>
+                <td><span class="code">@count.RuleCode</span></td>
+                <td>
+                    <a class="primary" asp-controller="Exceptions" asp-action="Index" asp-route-batchId="@Model.Batch.Id" asp-route-rule="@count.RuleCode">@rule.Title</a>
+                    <span class="sub">@Ui.SeverityLabel(count.Severity) · @rule.Category</span>
+                </td>
+                <td>
+                    <div class="share">
+                        <div class="share-track"><div class="share-fill @Ui.SeverityCss(count.Severity)" style="width:@(Ui.Width(count.Invoices, Model.Batch.InvoiceCount, largest))%"></div></div>
+                        <span class="num muted">@Ui.Percent(count.Invoices, Model.Batch.InvoiceCount)</span>
+                    </div>
+                </td>
+                <td class="r num">@count.Invoices.ToString("N0")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

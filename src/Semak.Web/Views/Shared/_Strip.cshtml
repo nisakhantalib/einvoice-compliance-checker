@@ -1,0 +1,21 @@
+@model IReadOnlyList<InvoiceTick>
+<div class="strip" aria-label="One mark per invoice, in file order">
+    @foreach (var tick in Model)
+    {
+        if (tick.WorstSeverity is null)
+        {
+            <span class="tick" title="@tick.InvoiceNumber: clean"></span>
+        }
+        else
+        {
+            <a class="@Ui.TickCss(tick.WorstSeverity)" asp-controller="Exceptions" asp-action="Index" asp-route-invoiceId="@tick.InvoiceId"
+               title="@tick.InvoiceNumber: @Ui.SeverityLabel(tick.WorstSeverity.Value).ToLowerInvariant()"><span class="visually-hidden">@tick.InvoiceNumber</span></a>
+        }
+    }
+</div>
+<div class="strip-legend">
+    <span><i class="lg-clean"></i>Clean</span>
+    <span><i class="lg-warning"></i>Needs a check</span>
+    <span><i class="lg-error"></i>Must be fixed</span>
+    <span>One mark per invoice, in file order. A solid run usually means one set-up mistake repeated.</span>
+</div>

@@ -1,0 +1,50 @@
+@model BatchListViewModel
+@{
+    ViewData["Title"] = "Batches";
+}
+<div class="page-head">
+    <div>
+        <h1>Batches</h1>
+        <p class="lede">Each file you upload is checked once and kept as a batch. The original file is stored unchanged.</p>
+    </div>
+</div>
+@if (Model.Error is not null)
+{
+    <div class="notice notice-error" role="alert">
+        <div>
+            <strong>The file was not checked.</strong> @Model.Error
+            @if (Model.ErrorCode is not null)
+            {
+                <span>Code <span class="code">@Model.ErrorCode</span>. <a asp-controller="Help" asp-action="Index">See help</a>.</span>
+            }
+        </div>
+    </div>
+}
+<div class="stack">
+    <form asp-action="Upload" method="post" enctype="multipart/form-data">
+        <div class="dropzone" data-dropzone>
+            <strong>Check an invoice file</strong>
+            <p class="muted">Drop a CSV export here, or choose one. One row per invoice line, up to 5 MB.</p>
+            <label class="visually-hidden" for="file">Invoice file</label>
+            <input type="file" id="file" name="file" accept=".csv,text/csv" required>
+            <p class="picked" data-picked aria-live="polite"></p>
+            <p><button class="btn btn-primary" type="submit">Check this file</button>
+                <a class="btn btn-quiet" href="~/sample/sample_invoices.csv" download>Download a sample file</a></p>
+        </div>
+    </form>
+    <section class="card">
+        @if (Model.Batches.Count == 0)
+        {
+            <div class="empty">
+                <h2>Nothing checked yet</h2>
+                <p>Try the sample file first. It holds 500 made-up invoices with planted mistakes.</p>
+            </div>
+        }
+        else
+        {
+            <div class="card-body table-wrap">
+                <partial name="_BatchRows" model="Model.Batches" />
+            </div>
+        }
+    </section>
+</div>

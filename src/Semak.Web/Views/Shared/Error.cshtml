@@ -1,0 +1,16 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+<div class="card">
+    <div class="empty">
+        <h1>@Model.Title</h1>
+        <p>@Model.Detail</p>
+        @if (!string.IsNullOrEmpty(Model.Reference))
+        {
+            <p>Reference code: <span class="code">@Model.Reference</span></p>
+        }
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Back to overview</a>
+        <a class="btn" asp-controller="Help" asp-action="Index">Open help</a>
+    </div>
+</div>
